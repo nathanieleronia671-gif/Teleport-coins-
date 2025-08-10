@@ -1,0 +1,114 @@
+-- LocalScript inside StarterGui
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "CarlBloxGUI"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Main Frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 250, 0, 150)
+frame.Position = UDim2.new(0.5, -125, 0.5, -75)
+frame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+-- Title Bar
+local titleBar = Instance.new("TextLabel")
+titleBar.Size = UDim2.new(1, -30, 0, 30)
+titleBar.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+titleBar.Text = "CarlBlox"
+titleBar.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleBar.Font = Enum.Font.SourceSansBold
+titleBar.TextSize = 20
+titleBar.TextXAlignment = Enum.TextXAlignment.Left
+titleBar.Parent = frame
+
+-- Close Button (-)
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.new(0, 30, 0, 30)
+closeButton.Position = UDim2.new(1, -30, 0, 0)
+closeButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+closeButton.Text = "-"
+closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeButton.Font = Enum.Font.SourceSansBold
+closeButton.TextSize = 20
+closeButton.Parent = frame
+
+-- Teleport Coin Toggle Button
+local tpButton = Instance.new("TextButton")
+tpButton.Size = UDim2.new(1, -20, 0, 40)
+tpButton.Position = UDim2.new(0, 10, 0, 50)
+tpButton.BackgroundColor3 = Color3.fromRGB(200, 0, 0) -- red when off
+tpButton.Text = "Teleport Coin: OFF"
+tpButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+tpButton.Font = Enum.Font.SourceSansBold
+tpButton.TextSize = 18
+tpButton.Parent = frame
+
+-- Open Button (+)
+local openButton = Instance.new("TextButton")
+openButton.Size = UDim2.new(0, 50, 0, 50)
+openButton.Position = UDim2.new(0, 10, 0, 10)
+openButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+openButton.Text = "+"
+openButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+openButton.Font = Enum.Font.SourceSansBold
+openButton.TextSize = 30
+openButton.Visible = false
+openButton.Active = true
+openButton.Draggable = true
+openButton.Parent = gui
+
+-- Close/Open Logic
+closeButton.MouseButton1Click:Connect(function()
+	frame.Visible = false
+	openButton.Visible = true
+end)
+
+openButton.MouseButton1Click:Connect(function()
+	frame.Visible = true
+	openButton.Visible = false
+end)
+
+-- Teleport Coin Auto Toggle
+local autoTeleport = false
+
+local function teleportToCoins()
+	local character = player.Character or player.CharacterAdded:Wait()
+	local hrp = character:WaitForChild("HumanoidRootPart")
+
+	-- Delay between each teleport in seconds
+	local teleportDelay = 1
+
+	-- Get all coin objects in workspace.CoinSpawns
+	local coins = workspace:WaitForChild("CoinSpawns"):GetChildren()
+
+	for _, coin in ipairs(coins) do
+		if not autoTeleport then break end -- stop if turned off mid-way
+		if coin:IsA("BasePart") then
+			hrp.CFrame = coin.CFrame + Vector3.new(0, 3, 0)
+			task.wait(teleportDelay)
+		end
+	end
+end
+
+tpButton.MouseButton1Click:Connect(function()
+	autoTeleport = not autoTeleport
+	if autoTeleport then
+		tpButton.Text = "Teleport Coin: ON"
+		tpButton.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+		task.spawn(function()
+			while autoTeleport do
+				teleportToCoins()
+				task.wait(0.1)
+			end
+		end)
+	else
+		tpButton.Text = "Teleport Coin: OFF"
+		tpButton.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+	end
+end)
